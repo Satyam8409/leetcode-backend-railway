@@ -35,12 +35,12 @@ const userSchema=new Schema({
         enum:['user','admin'],
         default:'user',
     },
-    problemSolved:{//ye tb fill krge jb submission model ban jayega 
-        type:[{
-            type:Schema.Types.ObjectId,
-            ref:'problem'
-        }],
-        unique:true
+    problemSolved:{
+    type:[{
+        type:Schema.Types.ObjectId,
+        ref:'problem'
+    }],
+    default:[]
     },
     
 },{timestamps:true});
