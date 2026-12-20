@@ -48,39 +48,43 @@ const register=async(req,res)=>{
 const login=async (req,res)=>{
     try{
         const {emailId,password}=req.body;
-        if(!emailId) throw new Error("invalid crediential e");
-        if(!password) throw new Error("invalid crediential p");
+        if(!emailId || !password){
+            return res.status(400).json({message:"Email and password are required"});
+        }
 
         const dbUser=await User.findOne({emailId});
-        if(!dbUser) throw new Error("invalid crediential e");
-        
+        if(!dbUser){
+            return res.status(401).json({message:"Invalid email or password"});
+        }
+
         const passValid=await bcrypt.compare(password,dbUser.password);
-        if(!passValid) throw new Error("invalid crediential p");
-        
-        const token=jwt.sign({_id:dbUser.id, emailId:dbUser.emailId},process.env.SECRET_KEY,{expiresIn:'2d'});//jwt token generation
-        // res.cookie('token',token)
+        if(!passValid){
+            return res.status(401).json({message:"Invalid email or password"});
+        }
+
+        const token=jwt.sign({_id:dbUser.id, emailId:dbUser.emailId},process.env.SECRET_KEY,{expiresIn:'2d'});
         res.cookie('token', token, {
             httpOnly: true,
             sameSite: "None",
             secure: true,
-            maxAge: 2 * 24 * 60 * 60 * 1000  // 2 days in ms — match JWT expiry
+            maxAge: 2 * 24 * 60 * 60 * 1000
         });
 
-
-        // res.status(200).send('Logged in successfully');//ye msg jo frontend ko bhej rahe hai isse aacha user ka data send kr denge 
         const reply={
-            fistName:dbUser.firstName,
+            firstName:dbUser.firstName,
             emailId:dbUser.emailId,
             _id:dbUser._id,
+            role:dbUser.role,
         }
-        
+
         res.status(200).json({
             user:reply,
             msg:'loggin successfully',
         });
     }
     catch(err){
-        res.status(401).send("error: "+err)
+        console.error("LOGIN ERROR:",err);
+        res.status(500).json({message:"Unable to login. Please try again."});
     }
 }
 
